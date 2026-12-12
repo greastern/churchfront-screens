@@ -1,3 +1,4 @@
+import ChurchfrontKit
 import SwiftUI
 
 /// The operator window, laid out like an editor:
@@ -92,6 +93,17 @@ struct MainView: View {
 
 // MARK: - Toolbar
 
+private extension View {
+    /// A toolbar cluster: on glass from macOS 26, unchanged before (no padding or fill added there).
+    @ViewBuilder func toolbarGlass() -> some View {
+        if SignalGlass.isAvailable {
+            self.padding(.horizontal, 12).padding(.vertical, 5).glassGroup()
+        } else {
+            self
+        }
+    }
+}
+
 struct Toolbar: View {
     var store = Store.shared
     var live = Live.shared
@@ -107,13 +119,17 @@ struct Toolbar: View {
                 }
                 .padding(.leading, 76)          // clear of the window buttons
                 Hairline(vertical: true).frame(height: 16)
-                ModeSwitch()                    // always here, so it never moves
-                if ui.mode == .operate { CustomizeShowButton() }
-                lookMenu.showGate(.lookMenu, compact: true)
+                // Liquid Glass on macOS 26 and later: each cluster of controls on its own capsule.
+                HStack(spacing: 12) {
+                    ModeSwitch()                    // always here, so it never moves
+                    if ui.mode == .operate { CustomizeShowButton() }
+                    lookMenu.showGate(.lookMenu, compact: true)
+                }
+                .toolbarGlass()
             }
             .fixedSize()
             Spacer(minLength: 16)
-            transport
+            transport.toolbarGlass()
             Spacer(minLength: 16)
             HStack(spacing: 12) {
                 paneButtons
@@ -124,8 +140,10 @@ struct Toolbar: View {
                 Text(StageItemView.clock("h:mm:ss").string(from: live.now)).font(Brand.mono(13, .semibold))
                     .foregroundStyle(Brand.dim).frame(width: 74, alignment: .trailing)
                 SettingsLink { Image(systemName: "slider.horizontal.3").foregroundStyle(Brand.dim) }
-                    .buttonStyle(.plain).help("Settings").padding(.trailing, 14)
+                    .buttonStyle(.plain).help("Settings")
             }
+            .toolbarGlass()
+            .padding(.trailing, 10)
             .fixedSize()
         }
         .frame(height: 48)

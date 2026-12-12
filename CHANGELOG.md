@@ -24,6 +24,9 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - Imported Malayalam songs get Manglish on every line: their own where it lines up, made automatically otherwise.
 - Romanized lines are drawn under their lines, at 62% size, on every screen (`Slide.withRoman`, at draw time only),
   and the Presentation API's live-slide answer carries them as `roman` beside the documented fields.
+- Liquid Glass on macOS 26 and later (`ChurchfrontKit/Glass.swift`): `glassGroup` and `GlassCluster` for the control
+  layer only, never content (slides, video, outputs, the stage display). Earlier macOS draws the existing flat look.
+  First use: the toolbar's three clusters (mode and look, transport, panes and outputs) each on a glass capsule.
 - `CATALOG` self-test suite (made-up words only). `CUESCREENS_CATALOG_SAMPLE=<song db>` also imports a real library
   into a throwaway catalog and reports sizes and counts.
 
