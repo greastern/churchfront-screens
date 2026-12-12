@@ -150,8 +150,12 @@ enum PresentationAPI {
         case "status":
             if rest.count >= 2, rest[1] == "slide" {
                 let cur = live.currentSlide, next = live.nextSlide
-                return .json(["current": ["text": cur?.slide.plainText ?? "", "notes": cur?.slide.notes ?? "", "uuid": cur?.slide.id.uuidString ?? ""],
-                              "next": ["text": next?.slide.plainText ?? "", "notes": next?.slide.notes ?? "", "uuid": next?.slide.id.uuidString ?? ""]])
+                // "roman" (the romanized line for each line, Manglish under Malayalam) is this app's own addition
+                // beside the documented fields; apps that don't know it ignore it.
+                return .json(["current": ["text": cur?.slide.plainText ?? "", "notes": cur?.slide.notes ?? "", "uuid": cur?.slide.id.uuidString ?? "",
+                                          "roman": cur?.slide.roman ?? ""],
+                              "next": ["text": next?.slide.plainText ?? "", "notes": next?.slide.notes ?? "", "uuid": next?.slide.id.uuidString ?? "",
+                                       "roman": next?.slide.roman ?? ""]])
             }
             return .error(404, "not found")
 

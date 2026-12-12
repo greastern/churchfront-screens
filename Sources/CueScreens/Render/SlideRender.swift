@@ -516,7 +516,8 @@ struct SlideCanvas: View {
                 if let m = theme.media { MediaLayerView(media: m, usesLivePlayer: false) }
             }
             if let bg = slide.background { bg.color }    // this slide's own color
-            ForEach(slide.elements) { e in ElementView(element: e, theme: theme, live: live) }
+            // Romanized lines (Manglish) are drawn under their lines here, never stored in the words.
+            ForEach(slide.withRoman.elements) { e in ElementView(element: e, theme: theme, live: live) }
         }
         .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
     }

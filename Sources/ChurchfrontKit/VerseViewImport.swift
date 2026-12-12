@@ -9,7 +9,8 @@ public enum VerseViewImport {
     public struct Report: Sendable {
         public var songs: [CatalogSong] = []
         public var held: [Held] = []                 // not imported (words in an old non-Unicode font)
-        public var unpaired: [String] = []           // imported without romanized lines: they didn't line up
+        public var unpaired: [String] = []           // their own romanized lines didn't line up; made automatically instead
+        public var generated = 0                     // Malayalam songs given automatic Manglish (some or all lines)
     }
 
     /// Fonts that drew a language with Latin letters before Unicode; their text needs converting first.
@@ -44,9 +45,28 @@ public enum VerseViewImport {
             song.groups = groups
             song.order = order
             if !paired && !clean(roman).isEmpty { report.unpaired.append(title) }
+            // Every Malayalam line gets Manglish: the song's own where it lines up, made automatically otherwise.
+            if song.language == "Malayalam", fillRoman(&song) { report.generated += 1 }
             report.songs.append(song)
         }
         return report
+    }
+
+    /// Fills in Manglish for any Malayalam line without it. Returns whether anything was added.
+    @discardableResult
+    public static func fillRoman(_ song: inout CatalogSong) -> Bool {
+        var added = false
+        for g in song.groups.indices {
+            for sl in song.groups[g].slides.indices {
+                for l in song.groups[g].slides[sl].indices where song.groups[g].slides[sl][l].roman == nil {
+                    let t = song.groups[g].slides[sl][l].text
+                    guard t.unicodeScalars.contains(where: { (0x0D00...0x0D7F).contains($0.value) }) else { continue }
+                    song.groups[g].slides[sl][l].roman = Manglish.romanize(t)
+                    added = true
+                }
+            }
+        }
+        return added
     }
 
     // MARK: Structure

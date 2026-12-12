@@ -323,6 +323,35 @@ struct Slide: Codable, Hashable, Identifiable {
         elements.filter { $0.kind == .text }.map(\.text).joined(separator: "\n")
     }
 
+    /// How much smaller a romanized line is drawn than the line it goes under.
+    static let romanScale = 0.62
+
+    /// The slide as drawn: each line of its words with its romanized line under it, smaller (Manglish under
+    /// Malayalam). Made at draw time; the slide itself keeps the two apart. Slides without one, or whose words are
+    /// formatted word by word, are drawn as they are.
+    var withRoman: Slide {
+        guard let roman, !roman.isEmpty,
+              let i = elements.firstIndex(where: { $0.kind == .text && !$0.text.isEmpty && $0.spans == nil }) else { return self }
+        let lines = elements[i].text.components(separatedBy: "\n")
+        let romans = roman.components(separatedBy: "\n")
+        var spans: [TextSpan] = []
+        for (n, line) in lines.enumerated() {
+            if n > 0 { spans.append(TextSpan(text: "\n")) }
+            spans.append(TextSpan(text: line))
+            if n < romans.count, !romans[n].isEmpty {
+                spans.append(TextSpan(text: "\n" + romans[n], look: RunLook(scale: Slide.romanScale)))
+            }
+        }
+        // Romanized lines beyond the words' lines go at the end.
+        for extra in romans.dropFirst(lines.count) where !extra.isEmpty {
+            spans.append(TextSpan(text: "\n" + extra, look: RunLook(scale: Slide.romanScale)))
+        }
+        var s = self
+        s.elements[i].text = spans.map(\.text).joined()
+        s.elements[i].spans = spans
+        return s
+    }
+
     /// The slide as one block of words in the theme's own text box, for
     /// lower thirds: custom layouts and sizes would not fit the bar.
     var flattened: Slide {

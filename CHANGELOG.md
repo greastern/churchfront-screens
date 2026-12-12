@@ -18,6 +18,12 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - VerseVIEW song library reader (`Import/VerseViewImport.swift`), read-only: verse numbers become verses, the first
   unnumbered slide the chorus and its repeats the sung order; romanized lines are paired when they line up; songs in
   old non-Unicode fonts are held back for conversion instead of being imported as unreadable text.
+- Manglish (`ChurchfrontKit/Manglish.swift`): Malayalam script to the informal romanization people read (ente,
+  paattu, chuvadukal), rule-based and deterministic. Against 50,361 hand-written Manglish lines it agrees on 93.8% of
+  letters (30% of lines identical; the rest are mostly people's own variations such as th/tth and a/aa).
+- Imported Malayalam songs get Manglish on every line: their own where it lines up, made automatically otherwise.
+- Romanized lines are drawn under their lines, at 62% size, on every screen (`Slide.withRoman`, at draw time only),
+  and the Presentation API's live-slide answer carries them as `roman` beside the documented fields.
 - `CATALOG` self-test suite (made-up words only). `CUESCREENS_CATALOG_SAMPLE=<song db>` also imports a real library
   into a throwaway catalog and reports sizes and counts.
 

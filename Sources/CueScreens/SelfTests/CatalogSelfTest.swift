@@ -120,6 +120,30 @@ enum CatalogSelfTest {
                 check("catalog ran", false)
             }
 
+            // Manglish made from Malayalam (made-up words): clusters, a word-final virama, ട said "d", യ് at a word's
+            // end, the double consonant, chillus, and English passing through.
+            check("manglish nta", Manglish.romanize("എന്റെ") == "ente" && Manglish.romanize("എൻ്റെ") == "ente")
+            check("manglish final u", Manglish.romanize("പാട്ട്") == "paattu")
+            check("manglish d between vowels", Manglish.romanize("ചുവടുകൾ") == "chuvadukal")
+            check("manglish final y", Manglish.romanize("കാട്ടിയായ്") == "kaattiyaay")
+            check("manglish ng nj", Manglish.romanize("ഞങ്ങൾ") == "njangal")
+            check("manglish double", Manglish.romanize("വന്നു") == "vannu")
+            check("manglish long vowels", Manglish.romanize("കാലം") == "kaalam" && Manglish.romanize("നീ") == "nee")
+            check("manglish keeps other text", Manglish.romanize("Hallelujah, ആമേൻ!") == "Hallelujah, aamen!")
+            var noRoman = CatalogSong(title: "t", language: "Malayalam", groups: [.init(name: "Chorus", slides: [[.init(text: "പുതിയ ദിനം"), .init(text: "ഒന്ന്", roman: "own")]])])
+            VerseViewImport.fillRoman(&noRoman)
+            check("fill keeps own manglish", noRoman.groups[0].slides[0][1].roman == "own")
+            check("fill makes missing manglish", noRoman.groups[0].slides[0][0].roman == "puthiya dinam")
+
+            // Drawing: each line with its romanized line under it, smaller; the slide itself keeps them apart.
+            var two = Slide.text("ഒന്ന്\nരണ്ട്")
+            two.roman = "onnu\nrandu"
+            let drawn = two.withRoman
+            check("drawn interleaved", drawn.elements[0].text == "ഒന്ന്\nonnu\nരണ്ട്\nrandu")
+            check("drawn roman smaller", drawn.elements[0].spans?.filter { $0.scale == Slide.romanScale }.count == 2)
+            check("slide words unchanged", two.plainText == "ഒന്ന്\nരണ്ട്")
+            check("no roman drawn as is", Slide.text("plain").withRoman.elements[0].spans == nil)
+
             // A Bible: the app's KJV converted to a store file and read back.
             if let kjv = Bundle.main.url(forResource: "KJV", withExtension: "json", subdirectory: "Bibles")
                 ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -156,6 +180,7 @@ enum CatalogSelfTest {
                     r["sample duplicates"] = res.filter { if case .duplicate = $0 { return true }; return false }.count
                     r["sample held back"] = rep.held.count
                     r["sample unpaired"] = rep.unpaired.count
+                    r["sample given automatic manglish"] = rep.generated
                     r["sample languages"] = try cat.languages().map { "\($0.0): \($0.1)" }.joined(separator: ", ")
                     r["sample catalog bytes"] = size
                     r["sample storage"] = cat.storage().sorted { $0.value > $1.value }.map { "\($0.key) \($0.value / 1024) KB" }.joined(separator: "; ")
