@@ -5,6 +5,22 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 
 ## Unreleased
 
+### Added
+- Song catalog (`Catalog/SongCatalog.swift`): one SQLite file for a large song library. Each song is kept as its words
+  only, compressed (LZMA, about 740 bytes a song), with no styling; a fingerprint of the words refuses a second copy
+  of the same song whatever its title, spacing, punctuation or Malayalam spelling, and keeps the other title. Search
+  covers titles, other titles, every line and romanized lines (Malayalam, Manglish, English), ranked title first.
+  Listings are read a page at a time, so library size does not affect memory or launch. A song becomes an ordinary
+  presentation only when used. Measured on a real 6,739-song library: 12 MB, against about 110 MB as presentation files.
+- Bible files (`Catalog/BibleStore.swift`): one SQLite file per translation with each book compressed (LZFSE); the KJV
+  is 1.4 MB and a verse lookup unpacks one book. Romanized text is meant to be made at display time, not stored.
+- Slides keep an optional romanized line for each line of the words (`Slide.roman`), for Manglish under Malayalam.
+- VerseVIEW song library reader (`Import/VerseViewImport.swift`), read-only: verse numbers become verses, the first
+  unnumbered slide the chorus and its repeats the sung order; romanized lines are paired when they line up; songs in
+  old non-Unicode fonts are held back for conversion instead of being imported as unreadable text.
+- `CATALOG` self-test suite (made-up words only). `CUESCREENS_CATALOG_SAMPLE=<song db>` also imports a real library
+  into a throwaway catalog and reports sizes and counts.
+
 ## 0.2.0 - 2026-12-01
 
 ### Added

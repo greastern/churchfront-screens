@@ -310,6 +310,8 @@ struct Slide: Codable, Hashable, Identifiable {
     var enabled: Bool = true
     var autoAdvance: Double? = nil       // seconds
     var chords: String? = nil            // the words with [chord] marks, for the stage only
+    /// A romanized line for each line of the words (Manglish under Malayalam), shown smaller under it.
+    var roman: String? = nil
     var transition: Transition? = nil    // into this slide, on the slide layer; nil is the presentation's
     var mediaTransition: Transition? = nil   // for the media this slide fires; nil is the presentation's
     var background: RGBA? = nil          // a color behind this slide's objects, over the theme's
@@ -353,6 +355,7 @@ struct Slide: Codable, Hashable, Identifiable {
         enabled = (try? c.decode(Bool.self, forKey: .enabled)) ?? true
         autoAdvance = try? c.decode(Double.self, forKey: .autoAdvance)
         chords = try? c.decode(String.self, forKey: .chords)
+        roman = try? c.decode(String.self, forKey: .roman)
         // Older versions saved these three but never read them back.
         audio = try? c.decode(MediaRef.self, forKey: .audio)
         transition = try? c.decode(Transition.self, forKey: .transition)

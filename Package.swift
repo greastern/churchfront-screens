@@ -25,9 +25,16 @@ let package = Package(
         ),
         // NDI in and out, by loading the NDI runtime at run time (no SDK to build).
         .target(name: "NDIBridge", path: "Sources/NDIBridge"),
+        // The song catalog, Bible files and importers. New code is written in Swift 6 language mode here,
+        // while the app target moves to it area by area.
+        .target(
+            name: "ChurchfrontKit",
+            path: "Sources/ChurchfrontKit",
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
         .executableTarget(
             name: "CueScreens",
-            dependencies: ["DeckLinkBridge", "NDIBridge"],
+            dependencies: ["DeckLinkBridge", "NDIBridge", "ChurchfrontKit"],
             path: "Sources/CueScreens",
             swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [

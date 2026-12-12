@@ -90,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             BuildsSelfTest.runIfAsked()
             LibrarySelfTest.runIfAsked()
             BundleSelfTest.runIfAsked()
+            CatalogSelfTest.runIfAsked()
             #endif
         }
         // Test copies stay in the background, behind the operator's work.
