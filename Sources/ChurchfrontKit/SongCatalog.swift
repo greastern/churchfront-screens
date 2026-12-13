@@ -112,6 +112,11 @@ public final class SongCatalog {
     /// already there, so a search finds it either way.
     @discardableResult
     public func add(_ song: CatalogSong) throws -> AddResult {
+        // The song row and its search entry are written together or not at all.
+        try db.transaction { try insert(song) }
+    }
+
+    private func insert(_ song: CatalogSong) throws -> AddResult {
         var s = song
         s.title = CatalogText.normalized(s.title)
         s.altTitles = s.altTitles.map(CatalogText.normalized).filter { !$0.isEmpty && $0 != s.title }
@@ -122,7 +127,9 @@ public final class SongCatalog {
                                                                  roman: $0.roman.map(CatalogText.normalized).flatMap { $0.isEmpty ? nil : $0 }) } }
             return g
         }
-        let fp = CatalogText.fingerprint(s.words)
+        // A song with no words yet (a title only) is fingerprinted by its title, so two of them aren't taken
+        // for copies of each other.
+        let fp = CatalogText.folded(s.words).isEmpty ? CatalogText.fingerprint("title:" + s.title) : CatalogText.fingerprint(s.words)
         if let existing = try db.query("SELECT id FROM songs WHERE fp = ?", [.blob(fp)]).first?[0].int {
             try addAltTitles(existing, [s.title] + s.altTitles)
             return .duplicate(existing)
@@ -166,7 +173,7 @@ public final class SongCatalog {
 
     /// Adds many songs in one transaction (thousands a second).
     public func addAll(_ songs: [CatalogSong]) throws -> [AddResult] {
-        try db.transaction { try songs.map { try add($0) } }
+        try db.transaction { try songs.map { try insert($0) } }
     }
 
     /// Folds the write-ahead log into the file and gives back free space: after a big import, or before copying it.

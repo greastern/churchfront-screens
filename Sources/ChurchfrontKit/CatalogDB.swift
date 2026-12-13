@@ -21,6 +21,7 @@ final class CatalogDB {
         if sqlite3_open_v2(url.path, &db, flags | SQLITE_OPEN_NOMUTEX, nil) != SQLITE_OK {
             let msg = db.map { String(cString: sqlite3_errmsg($0)) } ?? "cannot open"
             sqlite3_close(db)
+            db = nil   // a throwing init still runs deinit, which would close the same handle again
             throw DBError.open("\(url.lastPathComponent): \(msg)")
         }
         sqlite3_busy_timeout(db, 3000)
@@ -75,8 +76,10 @@ final class CatalogDB {
 
     var lastInsertID: Int64 { sqlite3_last_insert_rowid(db) }
 
-    /// Many writes as one transaction: much faster, and all-or-nothing.
+    /// Many writes as one transaction: much faster, and all-or-nothing. Inside a transaction already, the body
+    /// joins it, so a single write and a bulk import of the same writes share one code path.
     func transaction<T>(_ body: () throws -> T) throws -> T {
+        if sqlite3_get_autocommit(db) == 0 { return try body() }
         try exec("BEGIN IMMEDIATE")
         do {
             let r = try body()

@@ -66,6 +66,12 @@ public enum CatalogText {
             }
             if let k { counts[k, default: 0] += 1 }
         }
-        return counts.max { $0.value < $1.value }?.key ?? ""
+        // Ties go to the non-Latin script (an Indian-language song with a few English words), then by name, so the
+        // answer doesn't depend on dictionary order, which changes from run to run.
+        return counts.max { a, b in
+            if a.value != b.value { return a.value < b.value }
+            if (a.key == "Latin") != (b.key == "Latin") { return a.key == "Latin" }
+            return a.key > b.key
+        }?.key ?? ""
     }
 }

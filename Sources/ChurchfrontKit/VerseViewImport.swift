@@ -138,12 +138,13 @@ public enum VerseViewImport {
         }.filter { !$0.isEmpty }
     }
 
-    static func clean(_ s: String) -> String {
-        var t = s
-        for (e, c) in [("&nbsp;", " "), ("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">")] {
+    /// A field's text without markup: tags removed first, then entities decoded, `&amp;` last, so words such as
+    /// "&lt;3" or "a &amp;lt; b" come out as written instead of being read as tags or decoded twice.
+    public static func clean(_ s: String) -> String {
+        var t = s.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        for (e, c) in [("&nbsp;", " "), ("&quot;", "\""), ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] {
             t = t.replacingOccurrences(of: e, with: c)
         }
-        t = t.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
         return CatalogText.normalized(t)
     }
 

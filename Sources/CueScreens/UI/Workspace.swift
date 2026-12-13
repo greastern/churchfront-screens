@@ -143,7 +143,7 @@ struct Toolbar: View {
                     .buttonStyle(.plain).help("Settings")
             }
             .toolbarGlass()
-            .padding(.trailing, 10)
+            .padding(.trailing, SignalGlass.isAvailable ? 10 : 14)   // before macOS 26, the flat bar's own margin
             .fixedSize()
         }
         .frame(height: 48)

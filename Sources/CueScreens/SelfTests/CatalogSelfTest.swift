@@ -24,6 +24,22 @@ enum CatalogSelfTest {
             let link = StageDisplayLink.shared
             check("stage link off without a controller", !link.configured && !link.connected && link.label == "controller off")
             check("stage link reads no file from an empty folder", StageDisplayLink.shared.stageURL == nil)
+            // Only pages and streams on this Mac are used: the token is never sent anywhere else.
+            check("stage link takes loopback urls", StageDisplayLink.loopbackURL("http://127.0.0.1:8787/stage?k=x") != nil
+                  && StageDisplayLink.loopbackURL("http://localhost:8786/api/events") != nil
+                  && StageDisplayLink.loopbackURL("http://[::1]:8787/") != nil)
+            check("stage link refuses other hosts", StageDisplayLink.loopbackURL("http://192.168.1.20:8787/stage") == nil
+                  && StageDisplayLink.loopbackURL("https://example.com/") == nil
+                  && StageDisplayLink.loopbackURL("file:///etc/hosts") == nil
+                  && StageDisplayLink.loopbackURL("http://127.0.0.1.example.com/") == nil)
+            // A lost controller never leaves the tile LIVE.
+            check("stage link not live when disconnected", !StageDisplayLink.onAir(connected: false, power: .on, showing: "stage")
+                  && StageDisplayLink.onAir(connected: true, power: .on, showing: "stage")
+                  && !StageDisplayLink.onAir(connected: true, power: .standby, showing: "stage"))
+            // Event-stream lines with or without the space after the colon; comments ignored.
+            check("stage link event lines", StageDisplayLink.eventField("event: status")! == ("event", "status")
+                  && StageDisplayLink.eventField("data:{\"power\":\"on\"}")! == ("data", "{\"power\":\"on\"}")
+                  && StageDisplayLink.eventField(": heartbeat") == nil)
 
             func line(_ t: String, _ rom: String? = nil) -> CatalogSong.Line { .init(text: t, roman: rom) }
             do {
@@ -91,6 +107,15 @@ enum CatalogSelfTest {
                 let old = try JSONDecoder().decode(Slide.self, from: Data(#"{"label":"","elements":[]}"#.utf8))
                 check("old slide loads", old.roman == nil)
 
+                // Songs with a title and no words yet are not copies of each other.
+                let blankA = try cat.add(CatalogSong(title: "Blank One")), blankB = try cat.add(CatalogSong(title: "Blank Two"))
+                if case .added(let a) = blankA, case .added(let b) = blankB {
+                    check("wordless songs not duplicates", a != b)
+                    try cat.delete(a); try cat.delete(b)
+                } else {
+                    check("wordless songs not duplicates", false)
+                }
+
                 // Delete takes it out of search too.
                 try cat.delete(mid)
                 check("delete", try cat.song(mid) == nil && cat.search("morning").isEmpty)
@@ -134,7 +159,15 @@ enum CatalogSelfTest {
             check("manglish ng nj", Manglish.romanize("ഞങ്ങൾ") == "njangal")
             check("manglish double", Manglish.romanize("വന്നു") == "vannu")
             check("manglish long vowels", Manglish.romanize("കാലം") == "kaalam" && Manglish.romanize("നീ") == "nee")
+            check("manglish final y before joiner", Manglish.romanize("വായ്\u{200C},") == "vaay,")
             check("manglish keeps other text", Manglish.romanize("Hallelujah, ആമേൻ!") == "Hallelujah, aamen!")
+            // Script tag: a tie goes to the non-Latin script, the same on every run.
+            check("script tie prefers non-Latin", CatalogText.script("ab അആ") == "Malayalam")
+            // VerseVIEW text: tags removed, then entities decoded once, so "<" written as text survives.
+            check("verseview entities after tags", VerseViewImport.clean("a &lt;b&gt; c") == "a <b> c"
+                  && VerseViewImport.clean("x &amp;lt; y") == "x &lt; y" && VerseViewImport.clean("<i>Holy</i> &amp; true") == "Holy & true")
+            // A file that can't be opened throws cleanly (its handle is closed once, not twice).
+            check("catalog open failure throws", (try? SongCatalog(url: dir.appendingPathComponent("missing/none.catalog"), readOnly: true)) == nil)
             var noRoman = CatalogSong(title: "t", language: "Malayalam", groups: [.init(name: "Chorus", slides: [[.init(text: "പുതിയ ദിനം"), .init(text: "ഒന്ന്", roman: "own")]])])
             VerseViewImport.fillRoman(&noRoman)
             check("fill keeps own manglish", noRoman.groups[0].slides[0][1].roman == "own")

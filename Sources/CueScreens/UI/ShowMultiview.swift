@@ -73,7 +73,7 @@ struct ShowMultiview: View {
         return VStack(alignment: .leading, spacing: 5) {
             Group {
                 if let stagePage {
-                    StageDisplayPage(url: stagePage).aspectRatio(16.0 / 9.0, contentMode: .fit)
+                    StageDisplayPage(url: stagePage, reloadKey: stageLink.connection).aspectRatio(16.0 / 9.0, contentMode: .fit)
                 } else {
                     ScreenComposite(screenID: s.id)
                         .aspectRatio(CGFloat(s.width) / CGFloat(max(1, s.height)), contentMode: .fit)

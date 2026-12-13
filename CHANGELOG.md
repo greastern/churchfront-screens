@@ -13,6 +13,22 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   LIVE means the TV is showing it. Without the file nothing changes. `StageDisplayLink` (ChurchfrontKit, Swift 6)
   listens for status events and reconnects by itself; the page is a display-only web view.
 
+## Unreleased: review fixes for the song catalog and stage display link
+
+- Stage display link: only http(s) addresses on this Mac (127.0.0.1, ::1, localhost) are used from
+  `stage-display.json`, so the controller's token is never sent elsewhere and the tile never shows an outside page;
+  the tile's web view also refuses navigation off this Mac, plays no sound, and reloads if its page process ends.
+  A lost controller now clears the TV state, so the tile is never left marked LIVE. After the controller
+  (re)connects the tile reloads its page once (no polling). Event-stream lines are read with or without the space
+  after the colon. `stop()` cancels the link. The page no longer reloads on every redraw when it redirects.
+- Song catalog: adding one song writes its row and search entry in one transaction (a bulk import still uses one
+  transaction overall). Songs with a title and no words are no longer taken for copies of each other. A catalog or
+  Bible file that fails to open no longer closes its SQLite handle twice.
+- VerseVIEW import: tags are removed before entities are decoded, so words such as "<" written as text survive.
+- Manglish: a word ending in യ് followed by a joiner and punctuation drops the "u" like any other.
+- A text's script tag no longer depends on dictionary order when two scripts tie (the non-Latin one wins).
+- Toolbar before macOS 26: the right-hand margin is back to its earlier 14 points.
+
 ## Unreleased
 
 ### Added

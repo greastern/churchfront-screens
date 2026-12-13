@@ -94,6 +94,7 @@ public enum Manglish {
     /// virama that ends a word (പാട്ട് → paattu), or the inherent "a".
     private static func vowelAfter(_ i: inout Int, _ s: [Unicode.Scalar]) -> String {
         guard i < s.count else { return "a" }
+        let consonant = i > 0 ? s[i - 1].value : 0
         let v = s[i].value
         if let sign = signs[v] { i += 1; return sign }
         if v == 0x0D4D {
@@ -102,7 +103,7 @@ public enum Manglish {
             let endsWord = i >= s.count || !(0x0D00...0x0D7F).contains(next) || next == 0x200C
             if next == 0x200C || next == 0x200D { i += 1 }
             // A word ending in യ് is written without the "u" (കാട്ടിയായ് → kaattiyaay).
-            if endsWord, i >= 2, s[i - 2].value == 0x0D2F { return "" }
+            if endsWord, consonant == 0x0D2F { return "" }
             return endsWord ? "u" : ""
         }
         return "a"
