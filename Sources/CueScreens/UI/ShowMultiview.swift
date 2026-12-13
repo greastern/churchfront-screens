@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ChurchfrontKit
 
 /// Show mode's right side. During a service the operator cues from the playlist and watches what
 /// goes out, so the whole column is a multiview: every screen stacked full width in the screen order,
@@ -65,10 +66,19 @@ struct ShowMultiview: View {
     // MARK: Screens
 
     private func tile(_ s: ScreenConfig) -> some View {
-        let onAir = showsSomething(s)
+        // A stage screen shows the stage display controller's page and the stage TV's real state when one is set up.
+        let stageLink = StageDisplayLink.shared
+        let stagePage = s.role == .stage ? stageLink.stageURL : nil
+        let onAir = stagePage != nil ? stageLink.showingStage : showsSomething(s)
         return VStack(alignment: .leading, spacing: 5) {
-            ScreenComposite(screenID: s.id)
-                .aspectRatio(CGFloat(s.width) / CGFloat(max(1, s.height)), contentMode: .fit)
+            Group {
+                if let stagePage {
+                    StageDisplayPage(url: stagePage).aspectRatio(16.0 / 9.0, contentMode: .fit)
+                } else {
+                    ScreenComposite(screenID: s.id)
+                        .aspectRatio(CGFloat(s.width) / CGFloat(max(1, s.height)), contentMode: .fit)
+                }
+            }
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: 3))
                 .overlay(RoundedRectangle(cornerRadius: 3).stroke(onAir ? Signal.program : Brand.line, lineWidth: onAir ? 2 : 1))
@@ -81,10 +91,17 @@ struct ShowMultiview: View {
                     }
                 }
             HStack(spacing: 5) {
-                Circle().fill(s.output == .none || !live.showScreens ? Signal.inkSubtle : Signal.success).frame(width: 6, height: 6)
-                Text(s.name).font(Signal.sans(12, .semibold)).lineLimit(1)
-                Spacer(minLength: 0)
-                Text(outputName(s)).font(Signal.mono(10)).foregroundStyle(Signal.inkSubtle).lineLimit(1)
+                if stagePage != nil {
+                    Circle().fill(stageLink.showingStage ? Signal.success : Signal.inkSubtle).frame(width: 6, height: 6)
+                    Text(s.name).font(Signal.sans(12, .semibold)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(stageLink.label).font(Signal.mono(10)).foregroundStyle(Signal.inkSubtle).lineLimit(1)
+                } else {
+                    Circle().fill(s.output == .none || !live.showScreens ? Signal.inkSubtle : Signal.success).frame(width: 6, height: 6)
+                    Text(s.name).font(Signal.sans(12, .semibold)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(outputName(s)).font(Signal.mono(10)).foregroundStyle(Signal.inkSubtle).lineLimit(1)
+                }
             }
         }
         .contextMenu {

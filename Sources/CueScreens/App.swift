@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ChurchfrontKit
 
 /// One executable, three jobs: the app; `--screens-engine`, which draws the outputs;
 /// and `--screens-guard`, which keeps the engine running.
@@ -72,6 +73,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Watchdog.shared.start()
             if !ProcessInfo.processInfo.environment.keys.contains(where: { $0.hasPrefix("CUESCREENS_") && $0.hasSuffix("TEST") }) {
                 Backups.shared.start()               // slides and settings, daily
+                // The stage display controller's page and TV state for the Stage tile, when one is set up on this Mac.
+                StageDisplayLink.shared.start(supportFolder: MCPBridge.infoFile.deletingLastPathComponent())
                 let gone = MediaCheck.missing().count
                 if gone > 0 { Live.shared.log("Media: \(gone) file\(gone == 1 ? " is" : "s are") missing. Settings, Library and Backups.") }
             }

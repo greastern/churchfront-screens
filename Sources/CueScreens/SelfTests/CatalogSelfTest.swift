@@ -20,6 +20,11 @@ enum CatalogSelfTest {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: dir) }
 
+            // Stage display link: with no controller file the Stage tile keeps this app's own layout.
+            let link = StageDisplayLink.shared
+            check("stage link off without a controller", !link.configured && !link.connected && link.label == "controller off")
+            check("stage link reads no file from an empty folder", StageDisplayLink.shared.stageURL == nil)
+
             func line(_ t: String, _ rom: String? = nil) -> CatalogSong.Line { .init(text: t, roman: rom) }
             do {
                 let cat = try SongCatalog(url: dir.appendingPathComponent("Songs.catalog"))

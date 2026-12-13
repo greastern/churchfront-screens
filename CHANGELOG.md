@@ -3,6 +3,16 @@
 All notable changes to Churchfront Screens are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+
+## Unreleased: stage display link
+
+- Show mode's Stage tile can show the church's stage display controller (a separate program on the same Mac that
+  drives the stage TV) instead of this app's own stage layout: the controller writes `stage-display.json` into this
+  app's support folder with its stage page and status stream. The tile then shows that page live (exactly what the TV
+  shows, messages included), the label shows the TV's state (TV on / TV off / dark / not found / controller off), and
+  LIVE means the TV is showing it. Without the file nothing changes. `StageDisplayLink` (ChurchfrontKit, Swift 6)
+  listens for status events and reconnects by itself; the page is a display-only web view.
+
 ## Unreleased
 
 ### Added
